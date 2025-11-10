@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ channel.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    
+<div class="container">
+
+    <canvas id="graficoCanal" class="grafico"></canvas>
+
+    <script>
+    // Flask entrega os dados no template. Transformamos em objeto JS:
+    const dados = {{ channel.analise_diaria|tojson }};
+
+    const labels = dados.map(item => new Date(item.data_analise).toLocaleDateString());
+    const inscritos = dados.map(item => item.qnt_escritos);
+    const visualizacoes = dados.map(item => item.qnt_visualizacoes);
+    const videos = dados.map(item => item.qnt_videos);
+
+    const ctx = document.getElementById("graficoCanal").getContext("2d");
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+        labels: labels,
+        datasets: [
+            { label: "Inscritos", data: inscritos, borderWidth: 2 },
+            { label: "Visualizações", data: visualizacoes, borderWidth: 2 },
+            { label: "Vídeos", data: videos, borderWidth: 2 }
+        ]
+        },
+        options: {
+        responsive: true,
+        tension: 0.25,
+        scales: { y: { beginAtZero: true } }
+        }
+    });
+    </script>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="foto">
+            <img src="{{ channel.url }}" alt="">
+        </div>
+        <div class="nome">{{ channel.name }}</div>
+
+        <ul class="info-list">
+            <li><span>vídeos</span><span></span>{{ channel.qnt_videos  }}</li>
+            <li><span>escritos</span><span></span>{{ channel.qnt_escritos  }}</li>
+            <li><span>visualizações</span><span></span>{{ channel.qnt_visualizacoes  }}</li>
+        </ul>
+    </aside>
+
+  
+    <!-- CAIXAS INFERIORES -->
+    <section class="estatisticas">
+        <div class="card">
+            <label>Vídeos</label>
+            <span>{{ channel.qnt_videos }}</span>
+        </div>
+
+        <div class="card">
+            <label>Seguidores</label>
+            <span>{{ channel.qnt_escritos }}</span>
+        </div>
+
+        <div class="card">
+            <label>Taxa de crescimento</label>
+            <span>---</span>
+        </div>
+
+        <div class="card">
+            <label>Visualizações</label>
+            <span>{{ channel.qnt_visualizacoes }}</span>
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>
